@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1c2533; --muted:#6b7686; --line:#e3e7ee;
+    --pri:#1f3a5f; --pri2:#2d5a8e; --ok:#1e8a5a; --okbg:#e6f5ee; --warn:#b26b00; --warnbg:#fff4e0;
+    --err:#c0392b; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  .hidden{display:none !important}
+
+  /* ---------- WELCOME / LOGIN ---------- */
+  #vWelcome{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+  .hero{background:linear-gradient(150deg,#16304f 0%,#1f3a5f 45%,#2d5a8e 100%);color:#fff;padding:56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:60px solid rgba(255,255,255,.05);right:-160px;bottom:-160px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:20px;font-size:12px;letter-spacing:.5px;margin-bottom:22px;width:max-content}
+  .hero h1{font-size:40px;line-height:1.15;margin:0 0 14px;font-weight:700}
+  .hero h1 span{color:#9cc3f0}
+  .hero p{font-size:15px;opacity:.85;max-width:440px;line-height:1.6;margin:0}
+  .hero .feat{margin-top:34px;display:grid;gap:12px;font-size:13px;opacity:.9}
+  .hero .feat div::before{content:"✓";display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:rgba(255,255,255,.15);margin-right:10px;font-size:12px}
+  .login-wrap{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+  .login{width:100%;max-width:360px}
+  .login h2{font-size:22px;margin:0 0 6px}
+  .login .lead{margin-bottom:24px}
+  .pw-box{position:relative}
+  .pw-box input{padding-right:64px}
+  .pw-box .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;color:var(--pri);font-size:12px;padding:6px 8px}
+  .btn-block{width:100%;margin-top:22px;padding:12px}
+  .forgot{margin-top:18px;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+  .err-box{background:#fdecea;color:var(--err);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:14px}
+
+  /* ---------- APP ---------- */
+  header{background:var(--pri);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:17px;font-weight:600}
+  header .sub{font-size:12px;opacity:.85;margin-top:2px}
+  .user{text-align:right;font-size:12px}
+  .user b{display:block;font-size:13px}
+  .user a{color:#cfe0f5;cursor:pointer;text-decoration:underline;margin-left:8px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:20px;font-size:11px;margin-left:6px}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .steps{display:flex;gap:8px;margin-bottom:16px;font-size:12px}
+  .steps div{flex:1;padding:8px 10px;border-radius:8px;background:#e9edf3;color:var(--muted);font-weight:600}
+  .steps div.on{background:var(--pri);color:#fff}
+  .steps div.ok{background:var(--okbg);color:var(--ok)}
+  h2{font-size:16px;margin:0 0 4px}
+  .lead{color:var(--muted);font-size:13px;margin:0 0 18px}
+  label.f{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+  select,textarea,input[type=text],input[type=password]{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #c9dbf1;border-color:var(--pri2)}
+  textarea{min-height:80px;resize:vertical}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 10px}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat .n{font-size:22px;font-weight:700}
+  .stat .l{color:var(--muted);font-size:12px}
+  .bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+  .bar>div{height:100%;background:var(--ok);transition:width .3s}
+  .emp-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+  .emp-row:hover{background:#f8fafc}
+  .emp-row .nm{flex:1}
+  .emp-row .meta{color:var(--muted);font-size:12px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:#dde6f2;color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+  .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:4px;margin-top:4px;white-space:nowrap}
+  .c-l{background:#e8eefb;color:#2d5a8e}.c-tl{background:#f1e9fb;color:#6a3fa0}
+  .c-ok{background:var(--okbg);color:var(--ok)}.c-no{background:var(--warnbg);color:var(--warn)}
+  button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:10px 18px;font-weight:600}
+  .btn{background:var(--pri);color:#fff}.btn:hover{background:var(--pri2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-o{background:#fff;color:var(--pri);border:1px solid var(--line)}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+  .back{background:none;color:var(--pri);padding:6px 0;margin-bottom:10px}
+  .aspek{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--pri);font-weight:700;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .item{padding:14px 0;border-bottom:1px dashed var(--line)}
+  .item:last-child{border-bottom:none}
+  .item .q{font-weight:600;margin-bottom:4px}
+  .item .q .req{color:var(--err)}
+  .item .hint{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .item.miss{background:#fff6f5;margin:0 -20px;padding:14px 20px}
+  .scale{display:flex;gap:6px;flex-wrap:wrap}
+  .opt{flex:1;min-width:86px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 6px;text-align:center;cursor:pointer;transition:all .15s}
+  .opt .v{font-size:16px;font-weight:700;display:block}
+  .opt .lb{font-size:11px;color:var(--muted)}
+  .opt:hover{border-color:var(--pri2)}
+  .opt.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+  .opt.sel .lb{color:#dbe6f5}
+  .footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -20px -20px}
+  .center{text-align:center;color:var(--muted);padding:40px 10px}
+  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
+  .spin.sm{width:18px;height:18px;border-width:2px;margin:0;display:inline-block;vertical-align:middle}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90%}
+  .toast.show{opacity:1}.toast.err{background:var(--err)}
+  .alert{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+  .pw-rules{font-size:12px;color:var(--muted);margin-top:6px}
+
+  @media (max-width:760px){
+    #vWelcome{grid-template-columns:1fr}
+    .hero{padding:40px 24px}.hero h1{font-size:30px}.hero .feat{display:none}
+    header{flex-direction:column;align-items:flex-start}.user{text-align:left}
+    .stat .n{font-size:18px}
+    .opt{min-width:56px}.opt .lb{display:none}
+    .steps{font-size:11px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= WELCOME + LOGIN ================= -->
+<section id="vWelcome" class="hidden">
+  <div class="hero">
+    <div class="tag" id="wTag">OSPD · Talent Mapping</div>
+    <h1>Welcome to<br><span>OSPD Talent Mapping</span></h1>
+    <p>Platform observasi untuk atasan langsung dan tidak langsung dalam memetakan kinerja dan potensi manpower.</p>
+    <div class="feat">
+      <div>Hanya menampilkan bawahan yang terdelegasi ke akun Anda</div>
+      <div>Penilaian tersimpan otomatis dan dapat diperbarui</div>
+      <div>Akses aman dengan akun dan password pribadi</div>
+    </div>
+  </div>
+  <div class="login-wrap">
+    <form class="login" id="loginForm" onsubmit="doLogin(event)">
+      <h2>Masuk ke akun Anda</h2>
+      <p class="lead">Khusus atasan langsung &amp; tidak langsung.</p>
+      <label class="f" for="lgUser">Username</label>
+      <input type="text" id="lgUser" autocomplete="username" placeholder="NIK / username">
+      <label class="f" for="lgPass">Password</label>
+      <div class="pw-box">
+        <input type="password" id="lgPass" autocomplete="current-password" placeholder="Password">
+        <button type="button" class="eye" onclick="toggleEye('lgPass',this)">Lihat</button>
+      </div>
+      <div id="lgErr" class="err-box hidden"></div>
+      <button class="btn btn-block" id="btnLogin" type="submit">Masuk</button>
+      <div class="forgot">Lupa password? Hubungi <b>tim OSPD</b> untuk reset ke password default.</div>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="appShell" class="hidden">
+<header>
+  <div>
+    <h1 id="hTitle">OSPD Talent Mapping</h1>
+    <div class="sub" id="hSub"></div>
+  </div>
+  <div class="user" id="hUser"></div>
+</header>
+
+<main>
+  <div id="vLoading" class="center"><div class="spin"></div>Memuat data…</div>
+  <div id="vError" class="card center hidden"></div>
+
+  <!-- GANTI PASSWORD -->
+  <section id="vPw" class="card hidden" style="max-width:440px;margin:20px auto">
+    <h2>Ganti Password</h2>
+    <p class="lead" id="pwLead">Buat password baru sesuai keinginan Anda.</p>
+    <label class="f" for="pwOld">Password saat ini</label>
+    <div class="pw-box"><input type="password" id="pwOld" autocomplete="current-password"><button type="button" class="eye" onclick="toggleEye('pwOld',this)">Lihat</button></div>
+    <label class="f" for="pwNew">Password baru</label>
+    <div class="pw-box"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('pwNew',this)">Lihat</button></div>
+    <div class="pw-rules">Minimal 6 karakter dan berbeda dari password default.</div>
+    <label class="f" for="pwNew2">Ulangi password baru</label>
+    <div class="pw-box"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="eye" onclick="toggleEye('pwNew2',this)">Lihat</button></div>
+    <div id="pwErr" class="err-box hidden"></div>
+    <div class="actions">
+      <button class="btn-o" id="btnPwCancel" onclick="afterPw()">Batal</button>
+      <button class="btn" id="btnPw" onclick="doChangePw()">Simpan Password</button>
+    </div>
+  </section>
+
+  <div class="steps hidden" id="steps">
+    <div id="st1">1. Pilih Cabang</div>
+    <div id="st2">2. Pilih Manpower</div>
+    <div id="st3">3. Isi Observasi</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section id="vStep1" class="card hidden">
+    <div id="closedAlert" class="alert hidden">Pengisian observasi sedang ditutup. Anda masih bisa melihat data, tetapi tidak bisa menyimpan penilaian.</div>
+    <h2 id="s1Hello">Halo</h2>
+    <p class="lead">Pilih cabang tempat manpower yang akan Anda observasi.</p>
+    <label class="f" for="selCabang">Cabang</label>
+    <select id="selCabang"></select>
+    <div class="actions"><button class="btn" id="btnNext1" disabled onclick="goStep2()">Lanjut →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="vStep2" class="card hidden">
+    <button class="back" onclick="showView('vStep1')">← Ganti cabang</button>
+    <h2>Pilih Manpower</h2>
+    <p class="lead" id="s2Lead"></p>
+    <label class="f" for="selMp">Manpower yang akan dinilai</label>
+    <select id="selMp"><option value="">— Pilih manpower —</option></select>
+    <div class="actions"><button class="btn" id="btnNext2" disabled onclick="openForm()">Mulai Observasi →</button></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sTotal">0</div><div class="l">Total manpower</div></div>
+      <div class="stat"><div class="n" id="sDone" style="color:var(--ok)">0</div><div class="l">Sudah dinilai</div></div>
+      <div class="stat"><div class="n" id="sTodo" style="color:var(--warn)">0</div><div class="l">Belum dinilai</div></div>
+    </div>
+    <div class="bar"><div id="pBar" style="width:0"></div></div>
+    <div id="mpList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="vForm" class="hidden">
+    <button class="back" onclick="showStep2()">← Kembali ke daftar manpower</button>
+    <div class="card" style="display:flex;gap:14px;align-items:center">
+      <div class="avatar" id="fAvatar"></div>
+      <div>
+        <div style="font-weight:700;font-size:16px" id="fNama"></div>
+        <div style="color:var(--muted);font-size:12px" id="fMeta"></div>
+        <div id="fChips"></div>
+      </div>
+    </div>
+    <div id="formBody"></div>
+    <div class="card">
+      <div class="aspek">Catatan Umum (opsional)</div>
+      <textarea id="catatan" placeholder="Catatan tambahan dari hasil observasi…"></textarea>
+    </div>
+    <div class="footer">
+      <div style="font-size:13px;color:var(--muted)"><b id="fProg">0/0</b> item wajib terisi</div>
+      <button class="btn" id="btnSubmit" onclick="submitForm()">Simpan Observasi</button>
+    </div>
+  </section>
+   <div id="adminPanel" hidden>
+    Panel super user
+  </div>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let TOKEN = '';
+let D = null;          // data sesi
+let CAB = '';          // cabang dipilih
+let MP = [];           // daftar manpower
+let cur = null, ans = {};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function initials(n){ return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function toast(msg, err){ const t=$('toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3500); }
+function ss(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k)||''; if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){ return ''; } }
+function toggleEye(id, b){ const i=$(id); i.type = i.type==='password'?'text':'password'; b.textContent = i.type==='password'?'Lihat':'Sembunyi'; }
+
+/** Panggil fungsi server; sesi habis → kembali ke login. */
+function call(fn, args, ok, onErr){
+  google.script.run.withSuccessHandler(ok).withFailureHandler(e => {
+    const msg = e && e.message ? e.message : String(e);
+    if (msg.indexOf('SESSION_EXPIRED') > -1){ toast('Sesi berakhir, silakan login kembali.', true); return toLogin(); }
+    if (onErr) onErr(msg); else fail(msg);
+  })[fn].apply(null, args);
+}
+function fail(msg){ $('vError').innerHTML = '<b>Terjadi kesalahan</b><br><br>' + esc(msg); showView('vError'); }
+
+function showView(id){
+  ['vLoading','vError','vPw','vStep1','vStep2','vForm'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  const step = {vStep1:1, vStep2:2, vForm:3}[id];
+  $('steps').classList.toggle('hidden', !step);
+  [1,2,3].forEach(n => { $('st'+n).className = n===step ? 'on' : (n<step ? 'ok' : ''); });
+  window.scrollTo(0,0);
+}
+
+/* ================= START ================= */
+TOKEN = ss('ospd_token');
+if (TOKEN) startApp(); else toLogin();
+
+function toLogin(){
+  TOKEN = ''; ss('ospd_token', null);
+  $('appShell').classList.add('hidden');
+  $('vWelcome').classList.remove('hidden');
+  $('lgPass').value = '';
+  $('adminPanel').hidden = true;
+  google.script.run.withSuccessHandler(p => {
+    if (p && p.periode) $('wTag').textContent = 'OSPD · Talent Mapping · Periode ' + p.periode;
+  }).getPublicInfo();
+  setTimeout(() => $('lgUser').focus(), 50);
+}
+
+function doLogin(ev){
+  ev.preventDefault();
+  const u = $('lgUser').value.trim(), p = $('lgPass').value;
+  $('lgErr').classList.add('hidden');
+  if (!u || !p){ $('lgErr').textContent = 'Username dan password wajib diisi.'; $('lgErr').classList.remove('hidden'); return; }
+  const b = $('btnLogin'); b.disabled = true; b.textContent = 'Memeriksa…';
+  google.script.run.withSuccessHandler(r => {
+    b.disabled = false; b.textContent = 'Masuk';
+    TOKEN = r.token; ss('ospd_token', TOKEN);
+    startApp();
+  }).withFailureHandler(e => {
+    b.disabled = false; b.textContent = 'Masuk';
+    $('lgErr').textContent = e.message; $('lgErr').classList.remove('hidden');
+  }).login(u, p);
+}
+
+function doLogout(){
+  call('logout', [TOKEN], () => {}, () => {});
+  toLogin();
+}
+
+function startApp(){
+  $('vWelcome').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+  showView('vLoading');
+  call('getSession', [TOKEN], init);
+}
+
+function init(data){
+  D = data;
+  $('hTitle').textContent = D.judul; document.title = D.judul;
+  $('hSub').innerHTML = 'Periode <span class="badge">'+esc(D.periode||'-')+'</span>';
+  $('hUser').innerHTML = '<b>'+esc(D.nama)+'</b>'+esc(D.username)+
+    '<a onclick="openPw(false)">Ganti password</a><a onclick="doLogout()">Keluar</a>';
+  $('closedAlert').classList.toggle('hidden', D.open);
+
+  google.script.run
+    .withSuccessHandler(function(user) {
+      document.getElementById('adminPanel').hidden = !user.isSuperUser;
+    })
+    .getUserRole();
+
+  if (D.mustChange) return openPw(true);
+  goHome();
+}
+
+function goHome(){
+  if (!D.cabang.length){
+    $('vError').innerHTML = '<b>Belum ada manpower yang terdelegasi ke akun Anda.</b><br><br>Nama <b>'+esc(D.nama)+'</b> belum tercatat sebagai Atasan Langsung / Tidak Langsung di master data. Hubungi tim OSPD.';
+    return showView('vError');
+  }
+  if (!D.items.length){ $('vError').innerHTML = '<b>Item observasi belum diatur.</b><br><br>Hubungi tim OSPD.'; return showView('vError'); }
+
+  $('s1Hello').textContent = 'Halo, ' + D.nama;
+  $('selCabang').innerHTML = (D.cabang.length > 1 ? '<option value="">— Pilih cabang —</option>' : '') +
+    D.cabang.map(c => '<option>'+esc(c)+'</option>').join('');
+  if (CAB && D.cabang.indexOf(CAB) > -1) $('selCabang').value = CAB;
+  checkStep1();
+  showView('vStep1');
+}
+
+/* ================= PASSWORD ================= */
+function openPw(forced){
+  ['pwOld','pwNew','pwNew2'].forEach(i => $(i).value = '');
+  $('pwErr').classList.add('hidden');
+  $('pwLead').innerHTML = forced
+    ? 'Anda masih memakai <b>password default</b>. Demi keamanan, buat password baru sebelum melanjutkan.'
+    : 'Buat password baru sesuai keinginan Anda.';
+  $('btnPwCancel').classList.toggle('hidden', forced);
+  showView('vPw');
+}
+function doChangePw(){
+  const o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
+  const err = m => { $('pwErr').textContent = m; $('pwErr').classList.remove('hidden'); };
+  if (!o || !n) return err('Lengkapi semua kolom.');
+  if (n.length < 6) return err('Password baru minimal 6 karakter.');
+  if (n !== n2) return err('Ulangi password baru tidak sama.');
+  const b = $('btnPw'); b.disabled = true; b.textContent = 'Menyimpan…';
+  call('changePassword', [TOKEN, o, n], () => {
+    b.disabled = false; b.textContent = 'Simpan Password';
+    D.mustChange = false;
+    toast('Password berhasil diganti.');
+    afterPw();
+  }, m => { b.disabled = false; b.textContent = 'Simpan Password'; err(m); });
+}
+function afterPw(){ if (D.mustChange) return; goHome(); }
+
+/* ================= STEP 1 ================= */
+$('selCabang').addEventListener('change', checkStep1);
+function checkStep1(){ $('btnNext1').disabled = !$('selCabang').value; }
+function goStep2(){
+  CAB = $('selCabang').value;
+  $('s2Lead').innerHTML = 'Penilai: <b>'+esc(D.nama)+'</b> · Cabang: <b>'+esc(CAB)+'</b>';
+  $('mpList').innerHTML = '<div class="center"><span class="spin sm"></span> Memuat manpower…</div>';
+  $('selMp').innerHTML = '<option value="">Memuat…</option>';
+  $('btnNext2').disabled = true;
+  showView('vStep2');
+  call('getManpower', [TOKEN, CAB], list => { MP = list; renderStep2(); });
+}
+
+/* ================= STEP 2 ================= */
+function showStep2(){ renderStep2(cur && cur.nik); showView('vStep2'); }
+function renderStep2(keepNik){
+  const done = MP.filter(e=>e.status).length, tot = MP.length;
+  $('sTotal').textContent = tot; $('sDone').textContent = done; $('sTodo').textContent = tot-done;
+  $('pBar').style.width = (tot ? done/tot*100 : 0) + '%';
+
+  $('selMp').innerHTML = '<option value="">— Pilih manpower —</option>' + MP.map(e =>
+    '<option value="'+esc(e.nik)+'">'+(e.status?'✓ ':'')+esc(e.nama)+' — '+esc(e.jabatan||e.nik)+'</option>').join('');
+  if (keepNik && MP.some(e=>e.nik===keepNik)) $('selMp').value = keepNik;
+  updateBtn2();
+
+  $('mpList').innerHTML = tot ? MP.map(e =>
+    '<div class="emp-row" onclick="pickMp(\''+esc(e.nik)+'\')"><div class="nm"><b>'+esc(e.nama)+'</b><div class="meta">'+
+    esc([e.nik,e.jabatan,e.grade,e.segmentasi,e.branch].filter(Boolean).join(' · '))+'</div></div>'+
+    '<span class="chip '+(e.peran==='Atasan Langsung'?'c-l':'c-tl')+'">'+(e.peran==='Atasan Langsung'?'Langsung':'Tidak Langsung')+'</span>'+
+    (e.status ? '<span class="chip c-ok">✓ '+esc(e.status.ts)+'</span>' : '<span class="chip c-no">Belum</span>')+'</div>'
+  ).join('') : '<div class="center">Tidak ada manpower di cabang ini.</div>';
+}
+function pickMp(nik){ $('selMp').value = nik; updateBtn2(); $('selMp').scrollIntoView({behavior:'smooth', block:'center'}); }
+$('selMp').addEventListener('change', updateBtn2);
+function updateBtn2(){
+  const e = MP.find(x => x.nik === $('selMp').value);
+  $('btnNext2').disabled = !e;
+  $('btnNext2').textContent = e && e.status ? 'Lihat / Ubah Penilaian →' : 'Mulai Observasi →';
+}
+
+/* ================= STEP 3 ================= */
+function openForm(){
+  cur = MP.find(x => x.nik === $('selMp').value);
+  if (!cur) return;
+  ans = {};
+  $('fAvatar').textContent = initials(cur.nama);
+  $('fNama').textContent = cur.nama;
+  $('fMeta').textContent = [cur.nik,cur.jabatan,cur.grade,cur.segmentasi,cur.mainBranch,cur.branch].filter(Boolean).join(' · ');
+  $('fChips').innerHTML = '<span class="chip '+(cur.peran==='Atasan Langsung'?'c-l':'c-tl')+'">Anda sebagai '+esc(cur.peran)+'</span>';
+  $('catatan').value = '';
+  $('btnSubmit').disabled = !D.open;
+  renderForm();
+  showView('vForm');
+  if (cur.status){
+    $('formBody').insertAdjacentHTML('afterbegin','<div class="center" id="prevLoad"><div class="spin"></div>Memuat jawaban sebelumnya…</div>');
+    call('getResponse', [TOKEN, cur.nik], r => {
+      const pl=$('prevLoad'); if (pl) pl.remove();
+      if (r){ ans = r.answers || {}; $('catatan').value = r.catatan || ''; renderForm(); }
+    }, m => { const pl=$('prevLoad'); if(pl) pl.remove(); toast('Gagal memuat jawaban lama: '+m, true); });
+  }
+}
+
+function renderForm(){
+  const groups = [];
+  D.items.forEach(it => {
+    let g = groups.find(x => x.aspek === it.aspek);
+    if (!g){ g = {aspek: it.aspek, items: []}; groups.push(g); }
+    g.items.push(it);
+  });
+  $('formBody').innerHTML = groups.map(g =>
+    '<div class="card"><div class="aspek">'+esc(g.aspek)+'</div>' + g.items.map(it => {
+      const a = ans[it.kode] || {};
+      const input = it.tipe === 'SKALA'
+        ? '<div class="scale">' + D.scale.map(s =>
+            '<div class="opt'+(a.skor===s.v?' sel':'')+'" data-v="'+s.v+'" onclick="pick(\''+esc(it.kode)+'\','+s.v+')"><span class="v">'+s.v+'</span><span class="lb">'+esc(s.label)+'</span></div>'
+          ).join('') + '</div>'
+        : '<textarea data-kode="'+esc(it.kode)+'" oninput="typeText(this)" placeholder="Tulis hasil observasi…">'+esc(a.teks||'')+'</textarea>';
+      return '<div class="item" id="it_'+esc(it.kode)+'"><div class="q">'+esc(it.indikator)+(it.wajib?' <span class="req">*</span>':'')+'</div>'+
+        (it.panduan?'<div class="hint">'+esc(it.panduan)+'</div>':'')+input+'</div>';
+    }).join('') + '</div>'
+  ).join('');
+  updateProgress();
+}
+function pick(kode, v){
+  ans[kode] = Object.assign({}, ans[kode], {skor: v});
+  const box = $('it_'+kode);
+  box.classList.remove('miss');
+  box.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', Number(o.dataset.v) === v));
+  updateProgress();
+}
+function typeText(el){
+  const k = el.dataset.kode;
+  ans[k] = Object.assign({}, ans[k], {teks: el.value});
+  $('it_'+k).classList.remove('miss');
+  updateProgress();
+}
+function filled(it){
+  const a = ans[it.kode] || {};
+  return it.tipe === 'SKALA' ? a.skor != null && a.skor !== '' : String(a.teks||'').trim() !== '';
+}
+function updateProgress(){
+  const req = D.items.filter(i=>i.wajib);
+  $('fProg').textContent = req.filter(filled).length + '/' + req.length;
+}
+function submitForm(){
+  const missing = D.items.filter(i => i.wajib && !filled(i));
+  if (missing.length){
+    missing.forEach(i => $('it_'+i.kode).classList.add('miss'));
+    $('it_'+missing[0].kode).scrollIntoView({behavior:'smooth', block:'center'});
+    return toast(missing.length+' item wajib belum diisi.', true);
+  }
+  const btn = $('btnSubmit');
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  call('submitObservation', [TOKEN, {cabang: CAB, nik: cur.nik, answers: ans, catatan: $('catatan').value}], r => {
+    btn.disabled = false; btn.textContent = 'Simpan Observasi';
+    cur.status = {ts: r.ts, avg: r.avg};
+    toast(r.updated ? 'Observasi berhasil diperbarui.' : 'Observasi berhasil disimpan.');
+    const next = MP.find(e => !e.status);
+    renderStep2(next ? next.nik : null);
+    showView('vStep2');
+  }, m => { btn.disabled = false; btn.textContent = 'Simpan Observasi'; toast(m, true); });
+}
+</script>
+</body>
+</html>
